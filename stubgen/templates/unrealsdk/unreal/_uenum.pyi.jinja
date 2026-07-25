@@ -1,17 +1,22 @@
 from __future__ import annotations
 
 from enum import EnumMeta, IntFlag
+from typing import type_check_only
 
 from ._uobject_children import UField
 
+@type_check_only
 class _UnrealEnumMeta(EnumMeta):
     _unreal: UEnum
 
+@type_check_only
 class _GenericUnrealEnumMeta(_UnrealEnumMeta):
     def __getattr__(cls, name: str) -> IntFlag: ...
 
+@type_check_only
 class _GenericUnrealEnum(IntFlag, metaclass=_GenericUnrealEnumMeta): ...
 
+@type_check_only
 class UnrealEnum(IntFlag, metaclass=_UnrealEnumMeta):
     """
     Base unreal enum class which can be used to type hint specific instances.
