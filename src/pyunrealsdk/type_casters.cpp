@@ -88,6 +88,7 @@ py::object cast(FField* src) {
 
 PYUNREALSDK_CAPI(UObject*, cast_to_object, PyObject* src);
 PYUNREALSDK_CAPI(FField*, cast_to_ffield, PyObject* src);
+PYUNREALSDK_CAPI(WrappedStruct, cast_to_struct, PyObject* src);
 
 #ifdef PYUNREALSDK_INTERNAL
 
@@ -104,6 +105,11 @@ PYUNREALSDK_CAPI(FField*, cast_to_ffield, PyObject* src) {
     return py::cast<FField*>(py::reinterpret_borrow<py::object>(src));
 }
 
+PYUNREALSDK_CAPI(WrappedStruct, cast_to_struct, PyObject* src) {
+    const py::gil_scoped_acquire gil{};
+    return py::cast<WrappedStruct>(py::reinterpret_borrow<py::object>(src));
+}
+
 #else
 
 template <>
@@ -113,6 +119,10 @@ UObject* cast<UObject*>(const py::object& src) {
 template <>
 FField* cast<FField*>(const py::object& src) {
     return PYUNREALSDK_MANGLE(cast_to_ffield)(src.ptr());
+}
+template <>
+WrappedStruct cast<WrappedStruct>(const py::object& src) {
+    return PYUNREALSDK_MANGLE(cast_to_struct)(src.ptr());
 }
 
 #endif
