@@ -59,7 +59,7 @@ unrealsdk::unreal::UObject* cast<unrealsdk::unreal::UObject*>(const py::object& 
 template <>
 unrealsdk::unreal::FField* cast<unrealsdk::unreal::FField*>(const py::object& src);
 template <>
-unrealsdk::unreal::WrappedStruct cast<unrealsdk::unreal::WrappedStruct>(const py::object& src);
+unrealsdk::unreal::WrappedStruct* cast<unrealsdk::unreal::WrappedStruct*>(const py::object& src);
 
 #endif
 
