@@ -40,6 +40,29 @@ bool should_auto_inject_py_calls(void) {
 namespace {
 
 /**
+ * @brief Makes sure the current thread has a python thread state which outlives the current hook.
+ * @note Must be called without the GIL.
+ */
+void ensure_persistent_thread_state(void) {
+    // Hooks mostly run on the game thread, which Python didn't create, and which isn't the thread
+    // we initialized it on, so it has no thread state of its own. If the outermost GIL acquire on
+    // such a thread finds no thread state, `PyGILState_Ensure` creates a new one, and the matching
+    // release then deletes it again. This includes the thread's frame data stack, which Python
+    // allocates via `VirtualAlloc`, so every hook call was costing a full alloc/free syscall pair.
+    // To avoid this, the first time we see such a thread, we take an extra gilstate reference which
+    // we never release. This keeps the thread state alive for the rest of the interpreter's life,
+    // so later acquires just re-attach it.
+    // Threads which already have a thread state (e.g. python threads, or those which already went
+    // through this) are left alone - python threads delete their own thread state when they exit.
+    // If a native thread exits after running a hook, its (detached) thread state is leaked, until
+    // the interpreter's finalized.
+    if (PyGILState_GetThisThreadState() == nullptr) {
+        PyGILState_Ensure();
+        PyEval_SaveThread();
+    }
+}
+
+/**
  * @brief Handles calling a python hook.
  *
  * @param hook The hook details.
@@ -204,6 +227,7 @@ void register_module(py::module_& mod) {
             const StaticPyObject static_callback{callback};
             return add_hook(func, type, identifier, [static_callback](Details& hook) {
                 try {
+                    ensure_persistent_thread_state();
                     const py::gil_scoped_acquire gil{};
                     debug_this_thread();
 
