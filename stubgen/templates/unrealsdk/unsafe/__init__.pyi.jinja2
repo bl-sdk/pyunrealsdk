@@ -1,0 +1,12 @@
+from typing import overload
+
+{{ "unrealsdk.unsafe.malloc" | declare }}
+{{ "unrealsdk.unsafe.realloc" | declare }}
+{{ "unrealsdk.unsafe.free" | declare }}
+
+{% set funcs = [
+    "unrealsdk.unsafe.get_exe_range",
+    "unrealsdk.unsafe.sigscan",
+] %}
+{{ funcs | declare_all }}
+
