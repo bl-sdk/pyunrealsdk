@@ -3,9 +3,9 @@
 
 namespace pyunrealsdk {
 
-PYUNREALSDK_CAPI([[nodiscard]] uint32_t, get_version);
+PYUNREALSDK_CAPI([[nodiscard]], uint32_t, get_version);
 #ifdef PYUNREALSDK_INTERNAL
-PYUNREALSDK_CAPI([[nodiscard]] uint32_t, get_version) {
+PYUNREALSDK_CAPI([[nodiscard]], uint32_t, get_version) {
     // NOLINTNEXTLINE(readability-magic-numbers)
     return (VERSION_MAJOR & 0xFF) << 16 | (VERSION_MINOR & 0xFF) << 8 | (VERSION_PATCH & 0xFF);
 }
@@ -29,9 +29,9 @@ const std::string VERSION_STR = std::format("pyunrealsdk v{}.{}.{} ({}{})",
 #endif
 }  // namespace
 
-PYUNREALSDK_CAPI([[nodiscard]] const char*, get_version_string);
+PYUNREALSDK_CAPI([[nodiscard]], const char*, get_version_string);
 #ifdef PYUNREALSDK_INTERNAL
-PYUNREALSDK_CAPI([[nodiscard]] const char*, get_version_string) {
+PYUNREALSDK_CAPI([[nodiscard]], const char*, get_version_string) {
     return VERSION_STR.data();
 }
 

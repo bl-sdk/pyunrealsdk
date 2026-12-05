@@ -10,7 +10,7 @@ using namespace unrealsdk::unreal;
 
 namespace pyunrealsdk::unreal {
 
-PYUNREALSDK_CAPI(PyObject*, enum_as_py_enum, const UEnum* enum_obj);
+PYUNREALSDK_CAPI([[nodiscard]], PyObject*, enum_as_py_enum, const UEnum* enum_obj);
 
 #ifdef PYUNREALSDK_INTERNAL
 
@@ -47,7 +47,7 @@ py::object enum_as_py_enum(const UEnum* enum_obj) {
     return enum_cache[enum_obj];
 }
 
-PYUNREALSDK_CAPI(PyObject*, enum_as_py_enum, const UEnum* enum_obj) {
+PYUNREALSDK_CAPI([[nodiscard]], PyObject*, enum_as_py_enum, const UEnum* enum_obj) {
     const py::gil_scoped_acquire gil{};
 
     auto obj = enum_as_py_enum(enum_obj);

@@ -8,7 +8,7 @@ namespace pyunrealsdk {
 
 namespace {
 
-PYUNREALSDK_CAPI(void, debug_this_thread);
+PYUNREALSDK_CAPI(, void, debug_this_thread);
 
 }
 
@@ -19,7 +19,7 @@ void debug_this_thread(void) {
 #ifdef PYUNREALSDK_INTERNAL
 namespace {
 
-PYUNREALSDK_CAPI(void, debug_this_thread) {
+PYUNREALSDK_CAPI(, void, debug_this_thread) {
     // We want the disabled case to be as early an exit as possible
     static bool disabled = false;
     if (disabled) {

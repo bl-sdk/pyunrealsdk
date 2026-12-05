@@ -16,7 +16,7 @@ using namespace unrealsdk::hook_manager;
 
 namespace pyunrealsdk::hooks {
 
-PYUNREALSDK_CAPI(bool, is_block_sentinel, PyObject* obj);
+PYUNREALSDK_CAPI([[nodiscard]], bool, is_block_sentinel, PyObject* obj);
 
 #ifdef PYUNREALSDK_INTERNAL
 
@@ -307,7 +307,7 @@ void register_module(py::module_& mod) {
         PYUNREALSDK_STUBGEN_ARG("identifier"_a, "str", ));
 }
 
-PYUNREALSDK_CAPI(bool, is_block_sentinel, PyObject* obj) {
+PYUNREALSDK_CAPI([[nodiscard]], bool, is_block_sentinel, PyObject* obj) {
     const py::gil_scoped_acquire gil{};
 
     // Borrow, so that we add our own reference to it

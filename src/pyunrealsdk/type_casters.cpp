@@ -39,30 +39,30 @@ const void* downcast_unreal(const FField* src, const std::type_info*& type) {
 
 #endif
 
-PYUNREALSDK_CAPI(PyObject*, cast_from_object, UObject* src);
-PYUNREALSDK_CAPI(PyObject*, cast_from_ffield, FField* src);
-PYUNREALSDK_CAPI(PyObject*, cast_from_struct_ref, const WrappedStruct* src);
-PYUNREALSDK_CAPI(PyObject*, cast_from_struct_move, WrappedStruct* src);
+PYUNREALSDK_CAPI([[nodiscard]], PyObject*, cast_from_object, UObject* src);
+PYUNREALSDK_CAPI([[nodiscard]], PyObject*, cast_from_ffield, FField* src);
+PYUNREALSDK_CAPI([[nodiscard]], PyObject*, cast_from_struct_ref, const WrappedStruct* src);
+PYUNREALSDK_CAPI([[nodiscard]], PyObject*, cast_from_struct_move, WrappedStruct* src);
 
 #ifdef PYUNREALSDK_INTERNAL
 
 // Do a pybind cast, then increment the reference counter to keep the python object alive as we
 // return, after the `py::object` gets destroyed
 
-PYUNREALSDK_CAPI(PyObject*, cast_from_object, UObject* src) {
+PYUNREALSDK_CAPI([[nodiscard]], PyObject*, cast_from_object, UObject* src) {
     const py::gil_scoped_acquire gil{};
     auto obj = py::cast(src);
     obj.inc_ref();
     return obj.ptr();
 }
-PYUNREALSDK_CAPI(PyObject*, cast_from_ffield, FField* src) {
+PYUNREALSDK_CAPI([[nodiscard]], PyObject*, cast_from_ffield, FField* src) {
     const py::gil_scoped_acquire gil{};
     auto obj = py::cast(src);
     obj.inc_ref();
     return obj.ptr();
 }
 
-PYUNREALSDK_CAPI(PyObject*, cast_from_struct_ref, const WrappedStruct* src) {
+PYUNREALSDK_CAPI([[nodiscard]], PyObject*, cast_from_struct_ref, const WrappedStruct* src) {
     auto new_ref = src->copy_reference();
 
     const py::gil_scoped_acquire gil{};
@@ -70,7 +70,7 @@ PYUNREALSDK_CAPI(PyObject*, cast_from_struct_ref, const WrappedStruct* src) {
     obj.inc_ref();
     return obj.ptr();
 }
-PYUNREALSDK_CAPI(PyObject*, cast_from_struct_move, WrappedStruct* src) {
+PYUNREALSDK_CAPI([[nodiscard]], PyObject*, cast_from_struct_move, WrappedStruct* src) {
     const py::gil_scoped_acquire gil{};
     auto obj = py::cast(std::move(*src));
     obj.inc_ref();
@@ -103,26 +103,26 @@ py::object cast(WrappedStruct&& src) {
 
 #endif
 
-PYUNREALSDK_CAPI(UObject*, cast_to_object, PyObject* src);
-PYUNREALSDK_CAPI(FField*, cast_to_ffield, PyObject* src);
-PYUNREALSDK_CAPI(WrappedStruct*, cast_to_struct, PyObject* src);
+PYUNREALSDK_CAPI([[nodiscard]], UObject*, cast_to_object, PyObject* src);
+PYUNREALSDK_CAPI([[nodiscard]], FField*, cast_to_ffield, PyObject* src);
+PYUNREALSDK_CAPI([[nodiscard]], WrappedStruct*, cast_to_struct, PyObject* src);
 
 #ifdef PYUNREALSDK_INTERNAL
 
 // Borrow the reference which was passed into this function, so that we add our own + remove it on
 // returning
 
-PYUNREALSDK_CAPI(UObject*, cast_to_object, PyObject* src) {
+PYUNREALSDK_CAPI([[nodiscard]], UObject*, cast_to_object, PyObject* src) {
     const py::gil_scoped_acquire gil{};
     return py::cast<UObject*>(py::reinterpret_borrow<py::object>(src));
 }
 
-PYUNREALSDK_CAPI(FField*, cast_to_ffield, PyObject* src) {
+PYUNREALSDK_CAPI([[nodiscard]], FField*, cast_to_ffield, PyObject* src) {
     const py::gil_scoped_acquire gil{};
     return py::cast<FField*>(py::reinterpret_borrow<py::object>(src));
 }
 
-PYUNREALSDK_CAPI(WrappedStruct*, cast_to_struct, PyObject* src) {
+PYUNREALSDK_CAPI([[nodiscard]], WrappedStruct*, cast_to_struct, PyObject* src) {
     const py::gil_scoped_acquire gil{};
     // Note we're casting to a pointer - we're getting a pointer to the struct inside the py object
     return py::cast<WrappedStruct*>(py::reinterpret_borrow<py::object>(src));
