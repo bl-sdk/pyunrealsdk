@@ -7,6 +7,8 @@ from typing import overload
 {% set funcs = [
     "unrealsdk.unsafe.get_exe_range",
     "unrealsdk.unsafe.sigscan",
+    "unrealsdk.unsafe.fname_from_idx_num",
+    "unrealsdk.unsafe.fname_to_idx_num",
 ] %}
 {{ funcs | declare_all }}
 

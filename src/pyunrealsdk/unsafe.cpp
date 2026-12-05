@@ -2,11 +2,14 @@
 #include "pyunrealsdk/unsafe.h"
 #include "pyunrealsdk/stubgen.h"
 #include "unrealsdk/memory.h"
+#include "unrealsdk/unreal/structs/fname.h"
 #include "unrealsdk/unrealsdk.h"
 
 #ifdef PYUNREALSDK_INTERNAL
 
 namespace pyunrealsdk::unsafe {
+
+using namespace unrealsdk::unreal;
 
 namespace {
 
@@ -190,6 +193,40 @@ void register_module(py::module_& mod) {
     PYUNREALSDK_STUBGEN_ARG_N("pattern"_a, "str", )
     PYUNREALSDK_STUBGEN_ARG_N("start"_a, "int", )
     PYUNREALSDK_STUBGEN_ARG_N("size"_a, "int", )
+
+    unsafe.def(
+        PYUNREALSDK_STUBGEN_FUNC("fname_to_idx_num", "tuple[int, int]"),
+        [](FName name) {
+            // HACK: the actual fields on FName are private - and I don't really want to expose them
+            // This *is* the unsafe module, so lets just make a copy of it
+            struct FNameProxy {
+                uint32_t index;
+                uint32_t number;
+            } proxy{};
+            static_assert(sizeof(name) == sizeof(proxy));
+
+            memcpy(&proxy, &name, sizeof(name));
+            return std::make_pair(proxy.index, proxy.number);
+        },
+        PYUNREALSDK_STUBGEN_DOCSTRING("Converts an FName string to it's index and number.\n"
+                                      "\n"
+                                      "Args:\n"
+                                      "    name: The string to convert.\n"
+                                      "Returns:\n"
+                                      "    A tuple of the index and number.\n"),
+        PYUNREALSDK_STUBGEN_ARG("name"_a, "str", ));
+    unsafe.def(
+        PYUNREALSDK_STUBGEN_FUNC("fname_from_idx_num", "str"),
+        [](uint32_t index, uint32_t number) { return FName{index, number}; },
+        PYUNREALSDK_STUBGEN_DOCSTRING(
+            "Converts an FName index and number back into its string representation.\n"
+            "\n"
+            "Args:\n"
+            "    index: The FName index to convert.\n"
+            "    number: The FName number to convert.\n"
+            "Returns:\n"
+            "    The string representation.\n"),
+        PYUNREALSDK_STUBGEN_ARG("index"_a, "int", ), PYUNREALSDK_STUBGEN_ARG("number"_a, "int", ));
 }
 
 }  // namespace pyunrealsdk::unsafe
