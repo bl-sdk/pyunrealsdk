@@ -14,6 +14,8 @@ If you're writing Python:
 - Updating to a greater X generally requires a little effort.
 - Updating to a greater Y or Z generally requires no effort, but may start throwing new deprecation
   warnings.
+This does not apply to type hints, any update may break type hinting (typically to point out
+deprecations).
 
 These are not hard rules, we just strive to follow them on a best-effort basis.
 

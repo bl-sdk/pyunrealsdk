@@ -33,10 +33,11 @@ def format_docstring(docstring: str, indent: str = "") -> str:
     Returns:
         The formatted docstring.
     """
+    raw_prefix = "r" if "\\" in docstring else ""
     if "\n" not in docstring:
-        return textwrap.indent(f'"""{docstring}"""', indent)
+        return textwrap.indent(f'{raw_prefix}"""{docstring}"""', indent)
 
-    output = textwrap.indent(f'"""\n{docstring}"""', indent)
+    output = textwrap.indent(f'{raw_prefix}"""\n{docstring}"""', indent)
 
     if docstring.splitlines()[1]:
         # 1 blank line required between summary line and description

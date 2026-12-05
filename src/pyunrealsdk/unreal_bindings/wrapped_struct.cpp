@@ -275,7 +275,7 @@ void register_wrapped_struct(const py::module_& mod) {
                 "Creates a copy of this struct. Don't call this directly, use copy.deepcopy().\n"
                 "\n"
                 "Args:\n"
-                "    memo: Opaque dict used by deepcopy internals."
+                "    memo: Opaque dict used by deepcopy internals.\n"
                 "Returns:\n"
                 "    A new, python-owned copy of this struct.\n"),
             PYUNREALSDK_STUBGEN_ARG("memo"_a, "dict[Any, Any]", ))

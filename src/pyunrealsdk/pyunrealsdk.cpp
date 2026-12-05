@@ -6,6 +6,7 @@
 #include "pyunrealsdk/logging.h"
 #include "pyunrealsdk/stubgen.h"
 #include "pyunrealsdk/unreal_bindings/bindings.h"
+#include "pyunrealsdk/unsafe.h"
 #include "pyunrealsdk/version.h"
 #include "unrealsdk/config.h"
 #include "unrealsdk/unrealsdk.h"
@@ -30,6 +31,7 @@ PYBIND11_EMBEDDED_MODULE(unrealsdk, m) {
     pyunrealsdk::commands::register_module(m);
     pyunrealsdk::unreal::register_module(m);
     pyunrealsdk::hooks::register_module(m);
+    pyunrealsdk::unsafe::register_module(m);
     pyunrealsdk::register_base_bindings(m);
 };
 
