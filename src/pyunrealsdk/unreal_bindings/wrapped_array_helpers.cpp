@@ -12,7 +12,7 @@ using namespace unrealsdk::unreal;
 namespace pyunrealsdk::unreal::impl {
 
 size_t convert_py_idx(const WrappedArray& arr, py::ssize_t idx) {
-    auto size = static_cast<py::ssize_t>(arr.size());
+    const auto size = static_cast<py::ssize_t>(arr.size());
     if (idx < 0) {
         idx += size;
     }
@@ -62,16 +62,16 @@ void array_delete_range(WrappedArray& arr, size_t start, size_t stop) {
     });
 
     // Don't move if deleting the end of the array
-    auto size = arr.size();
-    auto num_deleted = stop - start;
+    const auto size = arr.size();
+    const auto num_deleted = stop - start;
 
     if (stop != size) {
-        auto data = reinterpret_cast<uintptr_t>(arr.base->data);
-        auto element_size = arr.type->ElementSize();
+        const auto data = reinterpret_cast<uintptr_t>(arr.base->data);
+        const auto element_size = arr.type->ElementSize();
 
-        auto dest = data + (start * element_size);
-        auto src = dest + (num_deleted * element_size);
-        auto remaining_size = (size - stop) * element_size;
+        const auto dest = data + (start * element_size);
+        const auto src = dest + (num_deleted * element_size);
+        const auto remaining_size = (size - stop) * element_size;
         memmove(reinterpret_cast<void*>(dest), reinterpret_cast<void*>(src), remaining_size);
     }
 

@@ -40,7 +40,7 @@ using namespace unrealsdk::unreal;
 
 namespace pyunrealsdk::unreal {
 
-void register_uobject_children(py::module_& mod) {
+void register_uobject_children(const py::module_& mod) {
     PYUNREALSDK_STUBGEN_MODULE_N("unrealsdk.unreal")
 
     // ======== Not technically subclasses but still closely related ========
@@ -171,7 +171,7 @@ void register_uobject_children(py::module_& mod) {
         .def(
             PYUNREALSDK_STUBGEN_METHOD("_fields", "Iterator[UField]"),
             [](UStruct* self) {
-                auto fields = self->fields();
+                const auto fields = self->fields();
                 // I don't like how calling this with the `fields` directly takes an lvalue
                 // reference - would prefer to move an rvalue.
                 // Testing, everything still works fine, there's no memory leak, but prefer to
@@ -185,7 +185,7 @@ void register_uobject_children(py::module_& mod) {
         .def(
             PYUNREALSDK_STUBGEN_METHOD("_properties", "Iterator[ZProperty]"),
             [](UStruct* self) {
-                auto props = self->properties();
+                const auto props = self->properties();
                 return py::make_iterator(props.begin(), props.end());
             },
             PYUNREALSDK_STUBGEN_DOCSTRING("Iterates over all properties in the struct.\n"
@@ -195,7 +195,7 @@ void register_uobject_children(py::module_& mod) {
         .def(
             PYUNREALSDK_STUBGEN_METHOD("_superfields", "Iterator[UStruct]"),
             [](UStruct* self) {
-                auto superfields = self->superfields();
+                const auto superfields = self->superfields();
                 return py::make_iterator(superfields.begin(), superfields.end());
             },
             PYUNREALSDK_STUBGEN_DOCSTRING("Iterates over this struct and it's superfields.\n"
@@ -228,7 +228,7 @@ void register_uobject_children(py::module_& mod) {
             PYUNREALSDK_STUBGEN_METHOD("_find", "UField"),
 #endif
             [](UStruct* self, FName name) {
-                auto ret = self->find(name);
+                const auto ret = self->find(name);
 
                 // UFields are UObjects
                 auto field = ret.as_uobject();

@@ -12,7 +12,7 @@ namespace pyunrealsdk::unreal {
  *
  * @param module The module to register within.
  */
-void register_uobject_children(py::module_& mod);
+void register_uobject_children(const py::module_& mod);
 
 }  // namespace pyunrealsdk::unreal
 

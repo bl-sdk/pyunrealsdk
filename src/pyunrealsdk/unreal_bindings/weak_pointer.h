@@ -12,7 +12,7 @@ namespace pyunrealsdk::unreal {
  *
  * @param module The module to register within.
  */
-void register_weak_pointer(py::module_& mod);
+void register_weak_pointer(const py::module_& mod);
 
 }  // namespace pyunrealsdk::unreal
 

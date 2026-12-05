@@ -20,7 +20,8 @@ User code should never need to use these, they should always be hidden in implem
  * @brief Declares an exported C function.
  * @note The exported function is automatically mangled, use `UNREALSDK_MANGLE()` when calling it.
  *
- * @param ret The return type. May include attributes.
+ * @param attr Any function attributes (e.g. nodiscard).
+ * @param ret The return type.
  * @param name The function name.
  * @param ... The function args (including types).
  * @returns A function declaration. May be left as a forward declaration, or used in the definition.
@@ -60,7 +61,7 @@ User code should never need to use these, they should always be hidden in implem
 // Mangle the function name to avoid conflicts
 // MSVC needs noexpect(false) to allow exceptions through the C interface - since it's standard C++,
 //  might as well just add across all compilers
-#define PYUNREALSDK_CAPI(ret, name, ...) \
-    extern "C" PYUNREALSDK_DLLEXPORT ret PYUNREALSDK_MANGLE(name)(__VA_ARGS__) noexcept(false)
+#define PYUNREALSDK_CAPI(attr, ret, name, ...) \
+    extern "C" attr PYUNREALSDK_DLLEXPORT ret PYUNREALSDK_MANGLE(name)(__VA_ARGS__) noexcept(false)
 
 #endif /* PYUNREALSDK_EXPORTS_H */

@@ -106,11 +106,11 @@ void register_property_helpers(py::module_& mod) {
 std::vector<std::string> py_dir(const py::object& self, const UStruct* type) {
     // Start by calling the base dir function
     PYBIND11_CONSTINIT static py::gil_safe_call_once_and_store<py::object> storage;
-    auto& dir = storage
-                    .call_once_and_store_result([]() {
-                        return py::module_::import("builtins").attr("object").attr("__dir__");
-                    })
-                    .get_stored();
+    const auto& dir = storage
+                          .call_once_and_store_result([] {
+                              return py::module_::import("builtins").attr("object").attr("__dir__");
+                          })
+                          .get_stored();
 
     auto names = py::cast<std::vector<std::string>>(dir(self));
 
@@ -148,7 +148,7 @@ py::object py_getattr_property(ZProperty* prop,
 
     cast(prop, [base_addr, &ret, &parent]<typename T>(const T* prop) {
         for (size_t i = 0; i < static_cast<size_t>(prop->ArrayDim()); i++) {
-            auto val = get_property<T>(prop, i, base_addr, parent);
+            const auto val = get_property<T>(prop, i, base_addr, parent);
 
             // Multiple property types expose a get enum method
             constexpr bool is_enum = requires(T* type) {

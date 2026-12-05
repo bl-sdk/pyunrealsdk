@@ -100,7 +100,7 @@ std::wstring soft_obj_path_to_py(const FSoftObjectPath* path) {
 
 }  // namespace
 
-void register_persistent_object_properties(py::module_& mod) {
+void register_persistent_object_properties(const py::module_& mod) {
     PYUNREALSDK_STUBGEN_MODULE_N("unrealsdk.unreal")
 
     PyUEClass<ZLazyObjectProperty, ZObjectProperty>(

@@ -18,7 +18,7 @@ namespace pyunrealsdk::unreal {
  *
  * @param mod The module to register within.
  */
-void register_wrapped_array(py::module_& mod);
+void register_wrapped_array(const py::module_& mod);
 
 namespace impl {
 

@@ -9,7 +9,7 @@ using namespace unrealsdk::unreal;
 
 namespace pyunrealsdk::unreal {
 
-void register_wrapped_array(py::module_& mod) {
+void register_wrapped_array(const py::module_& mod) {
     PYUNREALSDK_STUBGEN_MODULE_N("unrealsdk.unreal")
 
     auto cls = py::classh<WrappedArray>(mod, PYUNREALSDK_STUBGEN_CLASS("WrappedArray", ));

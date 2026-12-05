@@ -60,7 +60,7 @@ class Logger {
      * @param level The initial log level to use.
      */
     Logger(void) = default;
-    Logger(Level level) : level(level) {}
+    explicit Logger(Level level) : level(level) {}
 
     /**
      * @brief Writes a string to the stream.
@@ -70,7 +70,7 @@ class Logger {
      *         string).
      */
     size_t write(const std::string& text) {
-        auto num_newlines = std::count(text.begin(), text.end(), '\n');
+        const auto num_newlines = std::count(text.begin(), text.end(), '\n');
         this->stream << text;
         this->flush(num_newlines);
         return text.size();
@@ -82,7 +82,7 @@ class Logger {
      * @param lines_to_flush The number of lines to flush. Defaults to the rest of the buffer.
      */
     void flush(size_t lines_to_flush = std::numeric_limits<size_t>::max()) {
-        auto clamped_level = std::clamp(this->level, Level::MIN, Level::MAX);
+        const auto clamped_level = std::clamp(this->level, Level::MIN, Level::MAX);
         auto [location, line_num] = get_python_location();
 
         std::string str;
@@ -250,7 +250,7 @@ void register_module(py::module_& mod) {
 void py_init(void) {
     const py::gil_scoped_acquire gil{};
 
-    auto sys = py::module_::import("sys");
+    const auto sys = py::module_::import("sys");
     sys.attr("stdout") = Logger{Level::INFO};
     sys.attr("stderr") = Logger{Level::ERROR};
 }
@@ -262,7 +262,7 @@ void log_python_exception(const std::exception& exc) {
 
     try {
         // See if this is a python error
-        auto error_already_set = dynamic_cast<const py::error_already_set&>(exc);
+        const auto error_already_set = dynamic_cast<const py::error_already_set&>(exc);
 
         // If so, try read the location from the traceback's frame instead
         const py::gil_scoped_acquire gil{};

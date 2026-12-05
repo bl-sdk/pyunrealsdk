@@ -12,7 +12,7 @@ namespace pyunrealsdk::unreal {
  *
  * @param module The module to register within.
  */
-void register_persistent_object_properties(py::module_& mod);
+void register_persistent_object_properties(const py::module_& mod);
 
 }  // namespace pyunrealsdk::unreal
 

@@ -59,7 +59,7 @@ void array_py_setitem(WrappedArray& self, py::ssize_t py_idx, const py::object& 
 }
 
 void array_py_setitem_slice(WrappedArray& self, const py::slice& slice, const py::sequence& value) {
-    auto values_size = static_cast<py::ssize_t>(value.size());
+    const auto values_size = static_cast<py::ssize_t>(value.size());
 
     py::ssize_t start = 0;
     py::ssize_t stop = 0;
@@ -90,13 +90,13 @@ void array_py_setitem_slice(WrappedArray& self, const py::slice& slice, const py
     }
 
     if (step < 0) {
-        auto tmp = start;
+        const auto tmp = start;
         start = stop;
         stop = tmp;
         step *= -1;
     }
 
-    auto new_size = self.size() + values_size - slicelength;
+    const auto new_size = self.size() + values_size - slicelength;
     if (new_size > self.capacity()) {
         self.reserve(new_size);
     }
@@ -114,7 +114,7 @@ void array_py_setitem_slice(WrappedArray& self, const py::slice& slice, const py
 }
 
 void array_py_delitem(WrappedArray& self, py::ssize_t py_idx) {
-    auto start = convert_py_idx(self, py_idx);
+    const auto start = convert_py_idx(self, py_idx);
     array_delete_range(self, start, start + 1);
 }
 void array_py_delitem_slice(WrappedArray& self, const py::slice& slice) {
@@ -143,7 +143,7 @@ void array_py_delitem_slice(WrappedArray& self, const py::slice& slice) {
     } else {
         // Otherwise, we can delete everything in one go
         if (step < 0) {
-            auto tmp = start;
+            const auto tmp = start;
             start = stop;
             stop = tmp;
         }
@@ -187,7 +187,7 @@ py::list array_py_mul(WrappedArray& self, py::ssize_t other) {
         return py::list{};
     }
 
-    auto template_list = array_py_copy(self);
+    const auto template_list = array_py_copy(self);
     py::list ret_list{template_list};
     for (auto i = 1; i < other; i++) {
         ret_list += template_list;
@@ -206,7 +206,7 @@ WrappedArray& array_py_imul(WrappedArray& self, py::ssize_t other) {
     }
 
     cast(self.type, [&self, other]<typename T>(const T* /*prop*/) {
-        auto size = self.size();
+        const auto size = self.size();
         self.reserve(size * other);
 
         // Loop such that we're always adding elements to the end of the array
@@ -214,7 +214,7 @@ WrappedArray& array_py_imul(WrappedArray& self, py::ssize_t other) {
         // stable state.
         for (auto repetition = 0; repetition < other; repetition++) {
             for (size_t base_idx = 0; base_idx < size; base_idx++) {
-                auto copy_idx = (repetition * size) + base_idx;
+                const auto copy_idx = (repetition * size) + base_idx;
 
                 try {
                     self.set_at<T>(copy_idx, self.get_at<T>(base_idx));

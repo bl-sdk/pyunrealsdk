@@ -16,7 +16,7 @@ using namespace unrealsdk::hook_manager;
 
 namespace pyunrealsdk::hooks {
 
-PYUNREALSDK_CAPI(bool, is_block_sentinel, PyObject* obj);
+PYUNREALSDK_CAPI([[nodiscard]], bool, is_block_sentinel, PyObject* obj);
 
 #ifdef PYUNREALSDK_INTERNAL
 
@@ -57,14 +57,14 @@ bool handle_py_hook(Details& hook, const py::object& callback) {
         ret_arg = py::type::of<Unset>();
     }
 
-    auto py_ret = callback(hook.obj, hook.args, ret_arg, hook.func);
+    const auto py_ret = callback(hook.obj, hook.args, ret_arg, hook.func);
 
     if (!py::isinstance<py::tuple>(py_ret)) {
         // If not a tuple, the value we got is always the first field, if to block
         return is_block_sentinel(py_ret);
     }
 
-    auto ret_tuple = py::cast<py::tuple>(py_ret);
+    const auto ret_tuple = py::cast<py::tuple>(py_ret);
     auto size = ret_tuple.size();
 
     if (size == 0) {
@@ -74,7 +74,7 @@ bool handle_py_hook(Details& hook, const py::object& callback) {
         return false;
     }
 
-    auto should_block = is_block_sentinel(ret_tuple[0]);
+    const auto should_block = is_block_sentinel(ret_tuple[0]);
     if (size < 2) {
         return should_block;
     }
@@ -168,7 +168,7 @@ void register_module(py::module_& mod) {
 
     hooks.def(
         PYUNREALSDK_STUBGEN_FUNC("inject_next_call", "None"),
-        []() {
+        [] {
             py::warnings::warn(PYUNREALSDK_STUBGEN_DEPRECATED(
                                    "inject_next_call is deprecated, use the "
                                    "prevent_hooking_direct_calls() context manager instead."),
@@ -184,7 +184,7 @@ void register_module(py::module_& mod) {
 
     hooks.def(
         PYUNREALSDK_STUBGEN_FUNC("prevent_hooking_direct_calls", "AbstractContextManager[None]"),
-        []() { return AutoInjectContextManager{}; },
+        [] { return AutoInjectContextManager{}; },
         PYUNREALSDK_STUBGEN_DOCSTRING(
             "Context manager to prevent direct calls to unreal functions triggering hooks.\n"
             "\n"
@@ -307,11 +307,11 @@ void register_module(py::module_& mod) {
         PYUNREALSDK_STUBGEN_ARG("identifier"_a, "str", ));
 }
 
-PYUNREALSDK_CAPI(bool, is_block_sentinel, PyObject* obj) {
+PYUNREALSDK_CAPI([[nodiscard]], bool, is_block_sentinel, PyObject* obj) {
     const py::gil_scoped_acquire gil{};
 
     // Borrow, so that we add our own reference to it
-    auto py_obj = py::reinterpret_borrow<py::object>(obj);
+    const auto py_obj = py::reinterpret_borrow<py::object>(obj);
     return py::isinstance<Block>(py_obj) || py::type::of<Block>().is(py_obj);
 }
 

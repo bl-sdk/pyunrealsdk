@@ -132,13 +132,13 @@ void register_uobject(py::module_& mod) {
                 // See if the standard setattr would work first, in case we're being called on an
                 // existing field. Getattr is only called on failure, but setattr is always called.
                 PYBIND11_CONSTINIT static py::gil_safe_call_once_and_store<py::object> storage;
-                auto& setattr = storage
-                                    .call_once_and_store_result([]() {
-                                        return py::module::import("builtins")
-                                            .attr("object")
-                                            .attr("__setattr__");
-                                    })
-                                    .get_stored();
+                const auto& setattr = storage
+                                          .call_once_and_store_result([] {
+                                              return py::module::import("builtins")
+                                                  .attr("object")
+                                                  .attr("__setattr__");
+                                          })
+                                          .get_stored();
 
                 try {
                     setattr(self, name, value);
@@ -149,7 +149,7 @@ void register_uobject(py::module_& mod) {
                     }
                 }
 
-                auto field = py_find_field(py::cast<FName>(name), self->Class());
+                const auto field = py_find_field(py::cast<FName>(name), self->Class());
                 py_setattr_direct(field, reinterpret_cast<uintptr_t>(self), value);
 
                 if (should_notify_counter > 0) {
@@ -253,7 +253,7 @@ void register_uobject(py::module_& mod) {
 
     mod.def(
         PYUNREALSDK_STUBGEN_FUNC("notify_changes", "AbstractContextManager[None]"),
-        []() { return ContextManager{}; },
+        [] { return ContextManager{}; },
         PYUNREALSDK_STUBGEN_DOCSTRING(
             "Context manager to automatically notify the engine when you edit an object.\n"
             "\n"

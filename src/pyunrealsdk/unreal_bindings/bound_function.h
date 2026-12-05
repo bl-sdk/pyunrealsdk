@@ -49,7 +49,7 @@ struct PyCallInfo {
  *
  * @param module The module to register within.
  */
-void register_bound_function(py::module_& mod);
+void register_bound_function(const py::module_& mod);
 
 }  // namespace pyunrealsdk::unreal
 

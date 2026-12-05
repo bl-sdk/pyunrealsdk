@@ -15,7 +15,7 @@ using namespace unrealsdk::unreal;
 namespace pyunrealsdk::unreal::impl {
 
 void array_py_append(WrappedArray& self, const py::object& value) {
-    auto size = self.size();
+    const auto size = self.size();
     self.resize(size + 1);
     try {
         array_set(self, size, value);
@@ -35,7 +35,7 @@ size_t array_py_count(const WrappedArray& self, const py::object& value) {
 }
 
 py::list array_py_copy(WrappedArray& self) {
-    auto size = self.size();
+    const auto size = self.size();
     py::list list{size};
     for (size_t i = 0; i < size; i++) {
         list[i] = array_get(self, i);
@@ -74,7 +74,7 @@ size_t array_py_index(const WrappedArray& self,
     // error.
 
     // Firstly, wrap negative indexes
-    auto size = static_cast<py::ssize_t>(self.size());
+    const auto size = static_cast<py::ssize_t>(self.size());
     if (start < 0) {
         start += size;
     }
@@ -89,10 +89,11 @@ size_t array_py_index(const WrappedArray& self,
     // Make sure the start is actually before the stop
     if (start < stop) {
         // If the stop index is beyond the end, this automatically becomes an end of array iterator
-        auto end = ArrayIterator{self, static_cast<size_t>(stop)};
+        const auto end = ArrayIterator{self, static_cast<size_t>(stop)};
 
-        auto location = std::find_if(ArrayIterator{self, static_cast<size_t>(start)}, end,
-                                     [&value](const auto& other) { return value.equal(other); });
+        const auto location =
+            std::find_if(ArrayIterator{self, static_cast<size_t>(start)}, end,
+                         [&value](const auto& other) { return value.equal(other); });
         if (location != end) {
             return location.idx;
         }
@@ -102,7 +103,7 @@ size_t array_py_index(const WrappedArray& self,
 }
 
 void array_py_insert(WrappedArray& self, py::ssize_t py_idx, const py::object& value) {
-    auto size = self.size();
+    const auto size = self.size();
 
     if (std::cmp_equal(py_idx, size)) {
         // We're just appending
@@ -110,15 +111,15 @@ void array_py_insert(WrappedArray& self, py::ssize_t py_idx, const py::object& v
         return;
     }
 
-    auto idx = convert_py_idx(self, py_idx);
+    const auto idx = convert_py_idx(self, py_idx);
 
     self.resize(size + 1);
 
-    auto data = reinterpret_cast<uintptr_t>(self.base->data);
-    auto element_size = self.type->ElementSize();
+    const auto data = reinterpret_cast<uintptr_t>(self.base->data);
+    const auto element_size = self.type->ElementSize();
 
-    auto src = data + (idx * element_size);
-    auto remaining_size = (size - idx) * element_size;
+    const auto src = data + (idx * element_size);
+    const auto remaining_size = (size - idx) * element_size;
     memmove(reinterpret_cast<void*>(src + element_size), reinterpret_cast<void*>(src),
             remaining_size);
 
@@ -134,7 +135,7 @@ void array_py_insert(WrappedArray& self, py::ssize_t py_idx, const py::object& v
 }
 
 py::object array_py_pop(WrappedArray& self, py::ssize_t py_idx) {
-    auto idx = convert_py_idx(self, py_idx);
+    const auto idx = convert_py_idx(self, py_idx);
 
     py::object ret = array_get(self, idx);
 
@@ -144,17 +145,17 @@ py::object array_py_pop(WrappedArray& self, py::ssize_t py_idx) {
 }
 
 void array_py_remove(WrappedArray& self, const py::object& value) {
-    auto idx = array_py_index(self, value);
+    const auto idx = array_py_index(self, value);
     array_delete_range(self, idx, idx + 1);
 }
 
 void array_py_reverse(WrappedArray& self) {
     cast(self.type, [&]<typename T>(const T* /*prop*/) {
-        auto size = self.size();
+        const auto size = self.size();
         for (size_t i = 0; i < (size / 2); i++) {
-            auto upper_idx = size - i - 1;
+            const auto upper_idx = size - i - 1;
 
-            auto lower = self.get_at<T>(i);
+            const auto lower = self.get_at<T>(i);
             self.set_at<T>(i, self.get_at<T>(upper_idx));
             self.set_at<T>(upper_idx, lower);
         }
@@ -166,13 +167,13 @@ void array_py_sort(WrappedArray& self, const py::object& key, bool reverse) {
     // It's just kind of awkward to do from C++, given half our types aren't even sortable to begin
     // with, and we need to be able to compare arbitrary keys anyway
     PYBIND11_CONSTINIT static py::gil_safe_call_once_and_store<py::object> storage;
-    auto& sorted = storage
-                       .call_once_and_store_result(
-                           []() { return py::module_::import("builtins").attr("sorted"); })
-                       .get_stored();
+    const auto& sorted = storage
+                             .call_once_and_store_result(
+                                 [] { return py::module_::import("builtins").attr("sorted"); })
+                             .get_stored();
 
     const py::sequence sorted_array = sorted(self, "key"_a = key, "reverse"_a = reverse);
-    auto size = self.size();
+    const auto size = self.size();
     for (size_t i = 0; i < size; i++) {
         array_set(self, i, sorted_array[i]);
     }
@@ -190,7 +191,7 @@ void array_py_emplace_struct(WrappedArray& self,
         throw py::type_error("tried to emplace_struct into an array not made of structs");
     }
 
-    auto size = self.size();
+    const auto size = self.size();
 
     if (std::cmp_greater_equal(py_idx, size)) {
         // We're just appending
@@ -208,15 +209,15 @@ void array_py_emplace_struct(WrappedArray& self,
     }
 
     // Copied from insert, shift all elements to make space for the one we're inserting
-    auto idx = convert_py_idx(self, py_idx);
+    const auto idx = convert_py_idx(self, py_idx);
 
     self.resize(size + 1);
 
-    auto data = reinterpret_cast<uintptr_t>(self.base->data);
-    auto element_size = self.type->ElementSize();
+    const auto data = reinterpret_cast<uintptr_t>(self.base->data);
+    const auto element_size = self.type->ElementSize();
 
-    auto src = data + (idx * element_size);
-    auto remaining_size = (size - idx) * element_size;
+    const auto src = data + (idx * element_size);
+    const auto remaining_size = (size - idx) * element_size;
     memmove(reinterpret_cast<void*>(src + element_size), reinterpret_cast<void*>(src),
             remaining_size);
 
