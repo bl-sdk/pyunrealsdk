@@ -45,19 +45,6 @@ PYBIND11_EMBEDDED_MODULE(pyunrealsdk, m) {
 
 namespace pyunrealsdk {
 
-namespace {
-
-// We save thread state to release the gil, so our callbacks in other threads can run
-// Since this thread gets destroyed, there's little point keeping the thread state around, not like
-// we can restore it
-// However, Python really doesn't like it if we destroy the startup thread state, I think it tries
-// recreating it, it starts throwing all sorts of assertion failures
-
-// It's not a memory leak if we keep a reference around but never touch it again right? :P
-PyThreadState* startup_thread_state = nullptr;
-
-}  // namespace
-
 void init(void) {
     while (!unrealsdk::is_initialized()) {}
     LOG(INFO, "{} loaded", pyunrealsdk::get_version_string());
@@ -86,7 +73,16 @@ void init(void) {
         logging::log_python_exception(ex);
     }
 
-    startup_thread_state = PyEval_SaveThread();
+    /*
+    We save thread state to release the gil, so our callbacks in other threads can run.
+
+    Since this thread gets destroyed, there's little point keeping the thread state around, not like
+    we can restore it. However, Python really doesn't like it if we destroy the startup thread
+    state, I think it tries recreating it, it starts throwing all sorts of assertion failures.
+
+    So just deliberately leak it.
+    */
+    (void)PyEval_SaveThread();
 }
 
 }  // namespace pyunrealsdk
