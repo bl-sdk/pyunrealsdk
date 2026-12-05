@@ -28,7 +28,7 @@ namespace {
  */
 [[noreturn]] void throw_missing_required_args(FName func_name,
                                               const std::vector<FName>& missing_required_args) {
-    auto num_missing = missing_required_args.size();
+    const auto num_missing = missing_required_args.size();
 
     std::ostringstream stream{};
     stream << func_name << "() missing " << num_missing << " required positional argument";
@@ -186,7 +186,7 @@ py::object PyCallInfo::get_py_return(void) const {
 
 }  // namespace impl
 
-void register_bound_function(py::module_& mod) {
+void register_bound_function(const py::module_& mod) {
     PYUNREALSDK_STUBGEN_MODULE_N("unrealsdk.unreal")
 
     py::classh<BoundFunction>(mod, PYUNREALSDK_STUBGEN_CLASS("BoundFunction", ))

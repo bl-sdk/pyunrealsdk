@@ -68,17 +68,17 @@ CachedType find_cached_potentially_qualified(const std::wstring& name,
  * @param base The base table. Modified in place.
  * @param overrides The overrides tables.
  */
+// NOLINTNEXTLINE(misc-const-correctness)
 void recursive_merge_table(py::dict& base, const py::dict& overrides) {
     for (auto [key, value] : overrides) {
-        if (py::isinstance<py::dict>(value)) {
-            if (base.contains(key)) {
-                auto base_value = base[key];
-                if (py::isinstance<py::dict>(base_value)) {
-                    auto base_dict = base_value.cast<py::dict>();
-                    auto overrides_dict = value.cast<py::dict>();
-                    recursive_merge_table(base_dict, overrides_dict);
-                    continue;
-                }
+        if (py::isinstance<py::dict>(value) && base.contains(key)) {
+            // NOLINTNEXTLINE(misc-const-correctness)
+            auto base_value = base[key];
+            if (py::isinstance<py::dict>(base_value)) {
+                auto base_dict = base_value.cast<py::dict>();
+                const auto overrides_dict = value.cast<py::dict>();
+                recursive_merge_table(base_dict, overrides_dict);
+                continue;
             }
         }
         base[key] = value;
@@ -90,7 +90,7 @@ void recursive_merge_table(py::dict& base, const py::dict& overrides) {
  *
  * @param mod The module to add the config dict to.
  */
-void create_and_add_config_dict(py::module_& mod) {
+void create_and_add_config_dict(const py::module_& mod) {
     PYUNREALSDK_STUBGEN_MODULE_N("unrealsdk")
 
     // We want to copy the full, merged, unrealsdk config into Python.
@@ -102,7 +102,7 @@ void create_and_add_config_dict(py::module_& mod) {
     // Instead, to get everything in Python more easily, we'll just load the config files directly
     // in Python to begin with.
 
-    auto load_config_file = [](const std::filesystem::path&& path) -> py::object {
+    const auto load_config_file = [](const std::filesystem::path&& path) -> py::object {
         if (!std::filesystem::exists(path)) {
             return py::none{};
         }
@@ -144,7 +144,7 @@ void create_and_add_config_dict(py::module_& mod) {
 
     // Both configs were loaded, we need to merge them
     auto base_dict = base_config.cast<py::dict>();
-    auto user_dict = user_config.cast<py::dict>();
+    const auto user_dict = user_config.cast<py::dict>();
     recursive_merge_table(base_dict, user_dict);
     mod.attr(PYUNREALSDK_STUBGEN_ATTR("config", "Mapping[str, Any]")) = base_dict;
 }
@@ -162,7 +162,7 @@ UClass* evaluate_class_arg(const std::variant<UClass*, std::wstring>& cls_arg,
         return cls_ptr;
     }
 
-    auto cls_name = std::get<std::wstring>(cls_arg);
+    const auto cls_name = std::get<std::wstring>(cls_arg);
     auto cls_ptr = find_cached_potentially_qualified<UClass*>(
         cls_name, fully_qualified, "class",
         [](const std::wstring& name) { return unrealsdk::unreal::find_class(name); },
@@ -183,7 +183,7 @@ UScriptStruct* evaluate_scriptstruct_arg(
         return struct_ptr;
     }
 
-    auto struct_name = std::get<std::wstring>(struct_arg);
+    const auto struct_name = std::get<std::wstring>(struct_arg);
     auto struct_ptr = find_cached_potentially_qualified<UScriptStruct*>(
         struct_name, fully_qualified, "struct",
         [](const std::wstring& name) { return scriptstruct_cache.find(name); },
@@ -297,7 +297,7 @@ void register_base_bindings(py::module_& mod) {
         PYUNREALSDK_STUBGEN_FUNC("find_all", "Iterable[UObject]"),
         [](const std::variant<UClass*, std::wstring>& cls_arg, bool exact) {
             auto cls_ptr = evaluate_class_arg(cls_arg, std::nullopt);
-            auto gobjects = unrealsdk::gobjects();
+            const auto gobjects = unrealsdk::gobjects();
 
             /*
             This looks stupid, but it works, and it's survived several attempts to replace it.

@@ -14,7 +14,7 @@ PYUNREALSDK_CAPI([[nodiscard]], PyObject*, enum_as_py_enum, const UEnum* enum_ob
 
 #ifdef PYUNREALSDK_INTERNAL
 
-void register_uenum(py::module_& mod) {
+void register_uenum(const py::module_& mod) {
     PYUNREALSDK_STUBGEN_MODULE_N("unrealsdk.unreal")
 
     PyUEClass<UEnum, UField>(mod, PYUNREALSDK_STUBGEN_CLASS("UEnum", "UField"))
@@ -30,14 +30,15 @@ py::object enum_as_py_enum(const UEnum* enum_obj) {
 
     // Use IntFlag, as it natively supports unknown values
     PYBIND11_CONSTINIT static py::gil_safe_call_once_and_store<py::object> storage;
-    auto& intflag = storage
-                        .call_once_and_store_result(
-                            []() { return py::module_::import("enum").attr("IntFlag"); })
-                        .get_stored();
+    const auto& intflag =
+        storage
+            .call_once_and_store_result([] { return py::module_::import("enum").attr("IntFlag"); })
+            .get_stored();
 
     static std::unordered_map<const UEnum*, StaticPyObject> enum_cache{};
 
     if (!enum_cache.contains(enum_obj)) {
+        // NOLINTNEXTLINE(misc-const-correctness)
         auto py_enum = intflag(enum_obj->Name(), enum_obj->get_names());
         py_enum.attr("_unreal") = enum_obj;
 

@@ -20,7 +20,7 @@ namespace pyunrealsdk::unreal {
  *
  * @param mod The module to register within.
  */
-void register_wrapped_struct(py::module_& mod);
+void register_wrapped_struct(const py::module_& mod);
 
 /**
  * @brief Creates a new wrapped struct using python args.

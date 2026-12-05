@@ -22,7 +22,7 @@ using namespace unrealsdk::unreal;
 namespace pyunrealsdk::unreal {
 
 // NOLINTNEXTLINE(readability-function-cognitive-complexity)
-void register_experimental_gbx_types(py::module_& mod) {
+void register_experimental_gbx_types(const py::module_& mod) {
     PYUNREALSDK_STUBGEN_MODULE_N("unrealsdk.unreal")
 
     py::classh<FGameDataHandle>(
@@ -132,13 +132,13 @@ void register_experimental_gbx_types(py::module_& mod) {
                 // See if the standard setattr would work first, in case we're being called on an
                 // existing field. Getattr is only called on failure, but setattr is always called.
                 PYBIND11_CONSTINIT static py::gil_safe_call_once_and_store<py::object> storage;
-                auto& setattr = storage
-                                    .call_once_and_store_result([]() {
-                                        return py::module::import("builtins")
-                                            .attr("object")
-                                            .attr("__setattr__");
-                                    })
-                                    .get_stored();
+                const auto& setattr = storage
+                                          .call_once_and_store_result([] {
+                                              return py::module::import("builtins")
+                                                  .attr("object")
+                                                  .attr("__setattr__");
+                                          })
+                                          .get_stored();
 
                 try {
                     setattr(self, name, value);
@@ -340,13 +340,13 @@ void register_experimental_gbx_types(py::module_& mod) {
                 // See if the standard setattr would work first, in case we're being called on an
                 // existing field. Getattr is only called on failure, but setattr is always called.
                 PYBIND11_CONSTINIT static py::gil_safe_call_once_and_store<py::object> storage;
-                auto& setattr = storage
-                                    .call_once_and_store_result([]() {
-                                        return py::module::import("builtins")
-                                            .attr("object")
-                                            .attr("__setattr__");
-                                    })
-                                    .get_stored();
+                const auto& setattr = storage
+                                          .call_once_and_store_result([] {
+                                              return py::module::import("builtins")
+                                                  .attr("object")
+                                                  .attr("__setattr__");
+                                          })
+                                          .get_stored();
 
                 try {
                     setattr(self, name, value);

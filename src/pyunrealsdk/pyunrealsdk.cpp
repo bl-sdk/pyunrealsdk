@@ -64,7 +64,7 @@ void init(void) {
     try {
         // Use a custom globals to make sure we don't contaminate `py`/`pyexec` commands
         // This also ensures `__file__` gets redefined properly
-        auto startup =
+        const auto startup =
             unrealsdk::utils::get_this_dll().parent_path()
             / unrealsdk::config::get_str("pyunrealsdk.init_script").value_or("__main__.py");
         py::eval_file(startup.generic_string(), py::dict{});

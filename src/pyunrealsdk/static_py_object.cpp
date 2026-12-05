@@ -21,7 +21,7 @@ StaticPyObject::StaticPyObject(StaticPyObject&& obj) noexcept = default;
 
 StaticPyObject::~StaticPyObject() {
     // Release just moves some pointers around, it's completely safe
-    auto handle = this->inner_obj.release();
+    const auto handle = this->inner_obj.release();
 
     // If finalized, we have to assume it's an invalid pointer which Python already freed
     // Trying to grab the GIL can cause the thread to terminate if finalizing, so also check that

@@ -12,7 +12,7 @@ namespace pyunrealsdk::unreal {
  *
  * @param mod The module to register within.
  */
-void register_experimental_gbx_types(py::module_& mod);
+void register_experimental_gbx_types(const py::module_& mod);
 
 }  // namespace pyunrealsdk::unreal
 

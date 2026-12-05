@@ -29,7 +29,7 @@ PYUNREALSDK_CAPI(, void, debug_this_thread) {
     const py::gil_scoped_acquire gil{};
 
     PYBIND11_CONSTINIT static py::gil_safe_call_once_and_store<py::object> storage;
-    auto& debugpy_debug_this_thread =
+    const auto& debugpy_debug_this_thread =
         storage
             .call_once_and_store_result([]() -> py::object {
                 if (unrealsdk::config::get_bool("pyunrealsdk.debugpy").value_or(false)) {

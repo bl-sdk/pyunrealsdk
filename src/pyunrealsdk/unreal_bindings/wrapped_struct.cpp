@@ -27,8 +27,7 @@ namespace {
 py::object get_ignore_struct_sentinel(void) {
     PYBIND11_CONSTINIT static py::gil_safe_call_once_and_store<py::object> storage;
     return storage
-        .call_once_and_store_result(
-            []() { return py::module_::import("builtins").attr("object")(); })
+        .call_once_and_store_result([] { return py::module_::import("builtins").attr("object")(); })
         .get_stored();
 }
 
@@ -50,6 +49,7 @@ WrappedStruct make_struct(
     return new_struct;
 }
 
+// NOLINTNEXTLINE(misc-const-correctness)
 void make_struct(unrealsdk::unreal::WrappedStruct& out_struct,
                  const py::args& args,
                  const py::kwargs& kwargs) {
@@ -78,7 +78,7 @@ void make_struct(unrealsdk::unreal::WrappedStruct& out_struct,
         }
         // If we're on to just kwargs
 
-        auto iter = converted_kwargs.find(prop->Name());
+        const auto iter = converted_kwargs.find(prop->Name());
         if (iter != converted_kwargs.end()) {
             // Use extract to also remove the value from the map, so we can ensure it's empty later
             py_setattr_direct(prop, reinterpret_cast<uintptr_t>(out_struct.base.get()),
@@ -107,7 +107,8 @@ std::string struct_repr(const WrappedStruct& self) {
         output << prop->Name() << ": ";
 
         try {
-            auto value = py_getattr(prop, reinterpret_cast<uintptr_t>(self.base.get()), self.base);
+            const auto value =
+                py_getattr(prop, reinterpret_cast<uintptr_t>(self.base.get()), self.base);
             output << py::repr(value);
         } catch (...) {
             output << "<unknown " << prop->Class()->Name() << ">";
@@ -118,7 +119,7 @@ std::string struct_repr(const WrappedStruct& self) {
     return output.str();
 }
 
-void register_wrapped_struct(py::module_& mod) {
+void register_wrapped_struct(const py::module_& mod) {
     PYUNREALSDK_STUBGEN_MODULE_N("unrealsdk.unreal")
 
     mod.attr(PYUNREALSDK_STUBGEN_ATTR("IGNORE_STRUCT", "object")) = get_ignore_struct_sentinel();
@@ -205,13 +206,13 @@ void register_wrapped_struct(py::module_& mod) {
                 // See if the standard setattr would work first, in case we're being called on an
                 // existing field. Getattr is only called on failure, but setattr is always called.
                 PYBIND11_CONSTINIT static py::gil_safe_call_once_and_store<py::object> storage;
-                auto& setattr = storage
-                                    .call_once_and_store_result([]() {
-                                        return py::module::import("builtins")
-                                            .attr("object")
-                                            .attr("__setattr__");
-                                    })
-                                    .get_stored();
+                const auto& setattr = storage
+                                          .call_once_and_store_result([] {
+                                              return py::module::import("builtins")
+                                                  .attr("object")
+                                                  .attr("__setattr__");
+                                          })
+                                          .get_stored();
 
                 try {
                     setattr(self, name, value);

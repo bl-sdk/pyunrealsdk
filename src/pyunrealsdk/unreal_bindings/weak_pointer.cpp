@@ -10,7 +10,7 @@ using namespace unrealsdk::unreal;
 
 namespace pyunrealsdk::unreal {
 
-void register_weak_pointer(py::module_& mod) {
+void register_weak_pointer(const py::module_& mod) {
     PYUNREALSDK_STUBGEN_MODULE_N("unrealsdk.unreal")
 
 #if UNREALSDK_HAS_NATIVE_WEAK_POINTERS

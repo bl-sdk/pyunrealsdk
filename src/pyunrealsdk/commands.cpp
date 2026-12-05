@@ -86,7 +86,7 @@ void py_cmd_handler(const wchar_t* line, size_t size, size_t cmd_len) {
     }
 
     // Get the full string, and clear the stream
-    auto str = stream.str();
+    const auto str = stream.str();
     stream.clear();
     stream.str({});
 
@@ -184,7 +184,7 @@ void register_module(py::module_& mod) {
 void register_commands(void) {
     // Make sure unrealsdk is already in globals, for convenience
     // The init script and `pyexec` commands both use a local dict, so this won't affect them
-    auto globals = py::globals();
+    const auto globals = py::globals();
     if (!globals.contains("unrealsdk")) {
         globals["unrealsdk"] = py::module_::import("unrealsdk");
     }

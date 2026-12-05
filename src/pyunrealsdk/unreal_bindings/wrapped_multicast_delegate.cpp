@@ -70,7 +70,7 @@ struct DelegateIterator {
  * @param value The function to search for.
  * @return A pointer to the matching entry, or nullptr if no matches.
  */
-FScriptDelegate* find_matching_delegate(WrappedMulticastDelegate& self,
+FScriptDelegate* find_matching_delegate(const WrappedMulticastDelegate& self,
                                         const BoundFunction& value) {
     auto begin = &self.base->data[0];
     auto end = &self.base->data[self.base->count];
@@ -103,6 +103,7 @@ FScriptDelegate* find_matching_delegate(WrappedMulticastDelegate& self,
  * @param value The function to remove.
  * @return True if the function was removed, false if it wasn't found.
  */
+// NOLINTNEXTLINE(misc-const-correctness)
 bool remove_from_multicast_delegate(WrappedMulticastDelegate& self, const BoundFunction& value) {
     auto ptr = find_matching_delegate(self, value);
     if (ptr == nullptr) {
@@ -130,7 +131,7 @@ WrappedMulticastDelegate* delegate_init_new(const py::args& /* args */,
 
 }  // namespace
 
-void register_wrapped_multicast_delegate(py::module_& mod) {
+void register_wrapped_multicast_delegate(const py::module_& mod) {
     PYUNREALSDK_STUBGEN_MODULE_N("unrealsdk.unreal")
 
     py::classh<WrappedMulticastDelegate>(mod,
@@ -250,7 +251,7 @@ void register_wrapped_multicast_delegate(py::module_& mod) {
                 }
 
                 // The easiest arbitrary element is the one at the end
-                auto size = self.base->size();
+                const auto size = self.base->size();
                 auto value = self.base->data[size - 1].as_function();
                 self.base->resize(size - 1);
 

@@ -12,7 +12,7 @@ namespace pyunrealsdk::unreal {
  *
  * @param module The module to register within.
  */
-void register_wrapped_multicast_delegate(py::module_& mod);
+void register_wrapped_multicast_delegate(const py::module_& mod);
 
 }  // namespace pyunrealsdk::unreal
 
