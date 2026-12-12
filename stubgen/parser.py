@@ -229,6 +229,25 @@ def parse_func(args: Sequence[ArgTokens], func_type: FuncType) -> None:
     context_stack.append(func)
 
 
+def parse_self_overload(args: Sequence[ArgTokens]) -> None:
+    """
+    Parses a PYUNREALSDK_STUBGEN_SELF_OVERLOAD macro.
+
+    Args:
+        args: The macro's args.
+    """
+    assert len(args) == 1 and len(args[0]) == 0, "expected no args"
+
+    func = context_stack[-1]
+    assert isinstance(func, FuncInfo), "self overload expected previous function"
+    assert func.overloads is not None, "cannot add self overload to an overload"
+    assert len(func.overloads) == 0, (
+        "cannot add self overload to function that already has overloads"
+    )
+
+    func.overloads = [func]
+
+
 def parse_overload(args: Sequence[ArgTokens]) -> None:
     """
     Parses a PYUNREALSDK_STUBGEN_OVERLOAD macro.
@@ -432,6 +451,8 @@ def parse_file(path: Path, flavour: Flavour) -> InfoDict:  # noqa: C901
                     parse_func(args, FuncType.StaticMethod)
                 case "PYUNREALSDK_STUBGEN_CLASSMETHOD":
                     parse_func(args, FuncType.ClassMethod)
+                case "PYUNREALSDK_STUBGEN_SELF_OVERLOAD":
+                    parse_self_overload(args)
                 case "PYUNREALSDK_STUBGEN_OVERLOAD":
                     parse_overload(args)
                 case "PYUNREALSDK_STUBGEN_ARG":

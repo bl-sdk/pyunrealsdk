@@ -146,9 +146,10 @@ class FuncInfo:
     override: bool = False
 
     # None on the overloads themselves to avoid nesting.
+    # If the info object is in this list, there is no parent function
     overloads: list[FuncInfo] | None = field(default_factory=list["FuncInfo"])
 
-    def declare(self) -> str:
+    def declare(self, *, _recursive_overload: bool = False) -> str:
         """
         Declares this function.
 
@@ -156,9 +157,13 @@ class FuncInfo:
             A string holding the declaration.
         """
         output = ""
-        for overload in self.overloads or ():
-            output += "@overload\n"
-            output += overload.declare()
+        if self.overloads and not _recursive_overload:
+            for overload in self.overloads:
+                output += "@overload\n"
+                output += overload.declare(_recursive_overload=True)
+            if self in self.overloads:
+                return output
+
         if self.override:
             output += "@override\n"
         if self.deprecated:

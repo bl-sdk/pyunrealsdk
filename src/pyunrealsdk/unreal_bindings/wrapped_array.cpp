@@ -22,8 +22,8 @@ void register_wrapped_array(const py::module_& mod) {
                                            "\n"
                                            "Returns:\n"
                                            "    The string representation.\n"))
-            PYUNREALSDK_STUBGEN_NEVER_METHOD_N("__getitem__")
-        .def(PYUNREALSDK_STUBGEN_OVERLOAD("__getitem__", "T"), &impl::array_py_getitem,
+        .def(PYUNREALSDK_STUBGEN_METHOD("__getitem__", "T") PYUNREALSDK_STUBGEN_SELF_OVERLOAD(),
+             &impl::array_py_getitem,
              PYUNREALSDK_STUBGEN_DOCSTRING("Gets an item from the array.\n"
                                            "\n"
                                            "Args:\n"
@@ -39,8 +39,8 @@ void register_wrapped_array(const py::module_& mod) {
                                            "Returns:\n"
                                            "    The items in the given range.\n"),
              PYUNREALSDK_STUBGEN_ARG("range"_a, "slice", ))
-            PYUNREALSDK_STUBGEN_NEVER_METHOD_N("__setitem__")
-        .def(PYUNREALSDK_STUBGEN_OVERLOAD("__setitem__", "None"), &impl::array_py_setitem,
+        .def(PYUNREALSDK_STUBGEN_METHOD("__setitem__", "None") PYUNREALSDK_STUBGEN_SELF_OVERLOAD(),
+             &impl::array_py_setitem,
              PYUNREALSDK_STUBGEN_DOCSTRING("Sets an item in the array.\n"
                                            "\n"
                                            "Args:\n"
@@ -55,8 +55,8 @@ void register_wrapped_array(const py::module_& mod) {
                                            "    value: The values to set.\n"),
              PYUNREALSDK_STUBGEN_ARG("range"_a, "slice", ),
              PYUNREALSDK_STUBGEN_ARG("value"_a, "Sequence[T]", ))
-            PYUNREALSDK_STUBGEN_NEVER_METHOD_N("__delitem__")
-        .def(PYUNREALSDK_STUBGEN_OVERLOAD("__delitem__", "None"), &impl::array_py_delitem,
+        .def(PYUNREALSDK_STUBGEN_METHOD("__delitem__", "None") PYUNREALSDK_STUBGEN_SELF_OVERLOAD(),
+             &impl::array_py_delitem,
              PYUNREALSDK_STUBGEN_DOCSTRING("Deletes an item from the array.\n"
                                            "\n"
                                            "Args:\n"

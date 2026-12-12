@@ -52,7 +52,14 @@ All macros have a `_N` null macro variant, which expands to nothing.
 #define PYUNREALSDK_STUBGEN_CLASSMETHOD_N(name, ret_type)
 
 /**
- * @brief Defines a function overload, attaching to the last function or method.
+ * @brief Changes the previous function or method into an overload.
+ * @note This means the function or method consists of only overloads, there is no base version.
+ */
+#define PYUNREALSDK_STUBGEN_SELF_OVERLOAD()
+#define PYUNREALSDK_STUBGEN_SELF_OVERLOAD_N()
+
+/**
+ * @brief Defines a new function overload, attaching to the last function or method.
  * @note Acts as a new function of the same type as the one it attached to.
  *
  * @param name The overload's name, as a string. Must be identical to the previous function.
