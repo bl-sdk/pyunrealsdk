@@ -143,4 +143,10 @@ All macros have a `_N` null macro variant, which expands to nothing.
     PYUNREALSDK_STUBGEN_ARG_N("*args"_a, "Any", ) \
     PYUNREALSDK_STUBGEN_ARG_N("**kwargs"_a, "Any", )
 
+/**
+ * @brief Adds the override decorator to the previous function or method
+ */
+#define PYUNREALSDK_STUBGEN_OVERRIDE()
+#define PYUNREALSDK_STUBGEN_OVERRIDE_N()
+
 #endif /* PYUNREALSDK_STUBGEN_H */

@@ -143,6 +143,7 @@ class FuncInfo:
     docstring: str | None = None
     deprecated: str | None = None
     generic: str | None = None
+    override: bool = False
 
     # None on the overloads themselves to avoid nesting.
     overloads: list[FuncInfo] | None = field(default_factory=list["FuncInfo"])
@@ -158,7 +159,8 @@ class FuncInfo:
         for overload in self.overloads or ():
             output += "@overload\n"
             output += overload.declare()
-
+        if self.override:
+            output += "@override\n"
         if self.deprecated:
             output += format_deprecation_message(self.deprecated)
         if self.func_type == FuncType.StaticMethod:

@@ -372,6 +372,22 @@ def parse_deprecated_generic(macro_name: str, args: Sequence[ArgTokens]) -> None
         context_stack[-1].generic = value
 
 
+def parse_override(args: Sequence[ArgTokens]) -> None:
+    """
+    Parses a PYUNREALSDK_STUBGEN_OVERRIDE macro.
+
+    Args:
+        args: The macro's args.
+    """
+    assert len(args) == 1 and len(args[0]) == 0, "expected no args"
+
+    assert isinstance(context_stack[-1], FuncInfo), "can only add override to function or method"
+    assert not context_stack[-1].override, (
+        "tried to add override macro to function which was already flagged as being one"
+    )
+    context_stack[-1].override = True
+
+
 def parse_file(path: Path, flavour: Flavour) -> InfoDict:  # noqa: C901
     """
     Parses all data out of the given file.
@@ -431,6 +447,8 @@ def parse_file(path: Path, flavour: Flavour) -> InfoDict:  # noqa: C901
                 case "PYUNREALSDK_STUBGEN_NEVER_METHOD":
                     # Ignore, want to parse what this expands to instead
                     pass
+                case "PYUNREALSDK_STUBGEN_OVERRIDE":
+                    parse_override(args)
                 case _:
                     assert not macro.name.startswith("PYUNREALSDK_STUBGEN"), (
                         "encountered unknown stubgen macro"

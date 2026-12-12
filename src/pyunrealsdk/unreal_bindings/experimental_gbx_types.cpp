@@ -462,7 +462,7 @@ void register_experimental_gbx_types(const py::module_& mod) {
                  throw py::type_error("Cannot create new WrappedInlineStruct instances.");
              })
         .def(
-            PYUNREALSDK_STUBGEN_METHOD("__repr__", "str"),
+            PYUNREALSDK_STUBGEN_METHOD("__repr__", "str") PYUNREALSDK_STUBGEN_OVERRIDE(),
             [](const WrappedInlineStruct& self) {
                 return std::format("WrappedInlineStruct({})", struct_repr(self));
             },
