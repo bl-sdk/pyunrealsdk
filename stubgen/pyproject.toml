@@ -1,0 +1,3 @@
+[tool.pyrefly]
+extends = "../pyproject.toml"
+ignore-missing-imports = ["jinja2.*", "pcpp.*"]
