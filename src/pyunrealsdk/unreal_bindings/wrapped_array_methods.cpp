@@ -44,23 +44,15 @@ py::list array_py_copy(WrappedArray& self) {
 }
 
 void array_py_extend(WrappedArray& self, const py::sequence& values) {
-    auto idx = self.size();
+    // Reserve space for all new entries, to avoid extra allocations
+    const auto new_size = self.size() + values.size();
+    if (new_size > self.capacity()) {
+        self.reserve(new_size);
+    }
 
-    self.reserve(idx + values.size());
-
+    // Then just use append for each entry
     for (const auto& val : values) {
-        // Set beyond the end of the array - we know the memory's reserved so it's safe.
-        // This means we only up the size after having successfully added a new entry.
-        try {
-            array_set(self, idx, val);
-        } catch (...) {
-            // On exception, make sure to delete whatever value may have just been set
-            array_delete_range(self, idx, idx + 1);
-            throw;
-        }
-
-        // Since we previously reserved memory, this shouldn't cause re-allocations.
-        self.resize(++idx);
+        array_py_append(self, val);
     }
 }
 
