@@ -1,10 +1,16 @@
 from typing import overload
 
-from ._uobject import UObject
-from ._uobject_children import FField, FFieldClass, UFunction, UStruct, ZProperty
-from ._wrapped_array import WrappedArray
-from ._wrapped_multicast_delegate import WrappedMulticastDelegate
-from ._wrapped_struct import WrappedStruct
+from unrealsdk.unreal import (
+    FField,
+    FFieldClass,
+    UFunction,
+    UObject,
+    UStruct,
+    WrappedArray,
+    WrappedMulticastDelegate,
+    WrappedStruct,
+    ZProperty,
+)
 
 {{ "unrealsdk.unsafe.malloc" | declare }}
 {{ "unrealsdk.unsafe.realloc" | declare }}
