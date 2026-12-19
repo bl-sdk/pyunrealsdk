@@ -1,5 +1,11 @@
 from typing import overload
 
+from ._uobject import UObject
+from ._uobject_children import FField, FFieldClass, UFunction, UStruct, ZProperty
+from ._wrapped_array import WrappedArray
+from ._wrapped_multicast_delegate import WrappedMulticastDelegate
+from ._wrapped_struct import WrappedStruct
+
 {{ "unrealsdk.unsafe.malloc" | declare }}
 {{ "unrealsdk.unsafe.realloc" | declare }}
 {{ "unrealsdk.unsafe.free" | declare }}
@@ -9,6 +15,12 @@ from typing import overload
     "unrealsdk.unsafe.sigscan",
     "unrealsdk.unsafe.fname_from_idx_num",
     "unrealsdk.unsafe.fname_to_idx_num",
+    "unrealsdk.unsafe.cast_ffield",
+    "unrealsdk.unsafe.cast_ffieldclass",
+    "unrealsdk.unsafe.cast_uobject",
+    "unrealsdk.unsafe.cast_wrappedarray",
+    "unrealsdk.unsafe.cast_wrappedmulticastdelegate",
+    "unrealsdk.unsafe.cast_wrappedstruct",
 ] %}
 {{ funcs | declare_all }}
 
