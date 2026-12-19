@@ -2,7 +2,14 @@
 #include "pyunrealsdk/unsafe.h"
 #include "pyunrealsdk/stubgen.h"
 #include "unrealsdk/memory.h"
+#include "unrealsdk/unreal/classes/ufunction.h"
+#include "unrealsdk/unreal/classes/uobject.h"
+#include "unrealsdk/unreal/properties/zproperty.h"
+#include "unrealsdk/unreal/structs/ffield.h"
 #include "unrealsdk/unreal/structs/fname.h"
+#include "unrealsdk/unreal/wrappers/wrapped_array.h"
+#include "unrealsdk/unreal/wrappers/wrapped_multicast_delegate.h"
+#include "unrealsdk/unreal/wrappers/wrapped_struct.h"
 #include "unrealsdk/unrealsdk.h"
 
 #ifdef PYUNREALSDK_INTERNAL
@@ -227,6 +234,73 @@ void register_module(py::module_& mod) {
             "Returns:\n"
             "    The string representation.\n"),
         PYUNREALSDK_STUBGEN_ARG("index"_a, "int", ), PYUNREALSDK_STUBGEN_ARG("number"_a, "int", ));
+
+    // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#define BASIC_CASTER(caster_name, type, type_name)                               \
+    unsafe.def(                                                                  \
+        PYUNREALSDK_STUBGEN_FUNC(caster_name, type_name),                        \
+        [](uintptr_t address) { return reinterpret_cast<type*>(address); },      \
+        PYUNREALSDK_STUBGEN_DOCSTRING("Cast a raw address to a " type_name ".\n" \
+                                      "\n"                                       \
+                                      "Args:\n"                                  \
+                                      "    address: The address to cast.\n"      \
+                                      "Returns:\n"                               \
+                                      "    A " type_name " instance.\n"),        \
+        PYUNREALSDK_STUBGEN_ARG("address"_a, "int", ))
+
+    BASIC_CASTER("cast_uobject", UObject, "UObject");
+    BASIC_CASTER("cast_ffield", FField, "FField");
+    BASIC_CASTER("cast_ffieldclass", FFieldClass, "FFieldClass");
+
+    unsafe.def(
+        PYUNREALSDK_STUBGEN_FUNC("cast_wrappedarray", "WrappedArray"),
+        [](uintptr_t address, ZProperty* type) {
+            return WrappedArray{type, reinterpret_cast<TArray<void>*>(address)};
+        },
+        PYUNREALSDK_STUBGEN_DOCSTRING("Cast a raw address to a WrappedArray.\n"
+                                      "\n"
+                                      "Args:\n"
+                                      "    address: The address to cast.\n"
+                                      "    type: The type of the array elements.\n"
+                                      "Returns:\n"
+                                      "    A WrappedArray instance.\n"),
+        PYUNREALSDK_STUBGEN_ARG("address"_a, "int", ),
+        PYUNREALSDK_STUBGEN_ARG("type"_a, "ZProperty", ));
+
+    unsafe.def(
+        PYUNREALSDK_STUBGEN_FUNC("cast_wrappedmulticastdelegate", "WrappedMulticastDelegate"),
+        [](uintptr_t address, UFunction* signature) {
+            return WrappedMulticastDelegate{signature,
+                                            reinterpret_cast<TArray<FScriptDelegate>*>(address)};
+        },
+        PYUNREALSDK_STUBGEN_DOCSTRING("Cast a raw address to a WrappedMulticastDelegate.\n"
+                                      "\n"
+                                      "Args:\n"
+                                      "    address: The address to cast.\n"
+                                      "    signature: The signature of the delegate.\n"
+                                      "Returns:\n"
+                                      "    A WrappedMulticastDelegate instance.\n"),
+        PYUNREALSDK_STUBGEN_ARG("address"_a, "int", ),
+        PYUNREALSDK_STUBGEN_ARG("signature"_a, "UFunction", ));
+
+    unsafe.def(
+        PYUNREALSDK_STUBGEN_FUNC("cast_wrappedstruct", "WrappedStruct"),
+        [](uintptr_t address, UStruct* type) {
+            return WrappedStruct{type, reinterpret_cast<void*>(address)};
+        },
+        PYUNREALSDK_STUBGEN_DOCSTRING(
+            "Cast a raw address to a WrappedStruct.\n"
+            "\n"
+            "This creates a non-owning struct, like reading one off of an object, *not* like\n"
+            "when you make your own. You'll have to manually free it and all its contents.\n"
+            "\n"
+            "Args:\n"
+            "    address: The address to cast.\n"
+            "    type: The type of the struct.\n"
+            "Returns:\n"
+            "    A WrappedStruct instance.\n"),
+        PYUNREALSDK_STUBGEN_ARG("address"_a, "int", ),
+        PYUNREALSDK_STUBGEN_ARG("type"_a, "UStruct", ));
 }
 
 }  // namespace pyunrealsdk::unsafe
