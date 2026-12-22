@@ -52,7 +52,7 @@ void register_uobject(py::module_& mod) {
         .def_member_prop(PYUNREALSDK_STUBGEN_ATTR("InternalIndex", "int"), &UObject::InternalIndex)
         .def_member_prop(PYUNREALSDK_STUBGEN_ATTR("Class", "UClass"), &UObject::Class)
         .def_member_prop(PYUNREALSDK_STUBGEN_ATTR("Name", "str"), &UObject::Name)
-        .def_member_prop(PYUNREALSDK_STUBGEN_ATTR("Outer", "UObject"), &UObject::Outer)
+        .def_member_prop(PYUNREALSDK_STUBGEN_ATTR("Outer", "UObject | None"), &UObject::Outer)
         .def(PYUNREALSDK_STUBGEN_NEVER_METHOD("__new__"),
              [](const py::args&, const py::kwargs&) {
                  throw py::type_error("Cannot create new instances of unreal objects.");
